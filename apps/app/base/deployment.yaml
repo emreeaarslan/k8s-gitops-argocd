@@ -12,6 +12,17 @@ spec:
       labels:
         app: app
     spec:
+      initContainers:
+        - name: init-html
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - echo "ok" > /usr/share/nginx/html/index.html
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+
       containers:
         - name: nginx
           image: nginx:1.25
@@ -28,14 +39,14 @@ spec:
 
           livenessProbe:
             httpGet:
-              path: /
+              path: /index.html
               port: 80
             initialDelaySeconds: 10
             periodSeconds: 10
 
           readinessProbe:
             httpGet:
-              path: /
+              path: /index.html
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 5
